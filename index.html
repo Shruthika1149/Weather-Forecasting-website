@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather Forecast</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🌤 Real-Time Weather Forecast</h1>
+
+      <form method="POST" action="/">
+        <input type="text" name="city" placeholder="Enter city name" required />
+        <button type="submit">Get Weather</button>
+      </form>
+
+      {% if error %}
+      <p class="error">{{ error }}</p>
+      {% endif %} {% if weather %}
+      <div class="weather-box">
+        <h2>{{ weather.city }}</h2>
+        <p><strong>Temperature:</strong> {{ weather.temperature }}°C</p>
+        <p><strong>Condition:</strong> {{ weather.description }}</p>
+        <img
+          src="https://openweathermap.org/img/w/{{ weather.icon }}.png"
+          alt="icon"
+        />
+
+        <h3>5-Time Forecast</h3>
+        <canvas id="forecastChart" width="400" height="200"></canvas>
+      </div>
+      {% endif %}
+    </div>
+
+    <script>
+      {% if weather and weather.forecast %}
+          const forecastData = {{ weather.forecast | tojson | safe }};
+      {% else %}
+          const forecastData = [];
+      {% endif %}
+
+      if (forecastData.length > 0) {
+          const labels = forecastData.map(item => item.dt_txt);
+          const temps = forecastData.map(item => item.temp);
+
+          const ctx = document.getElementById("forecastChart").getContext("2d");
+          new Chart(ctx, {
+              type: "line",
+              data: {
+                  labels: labels,
+                  datasets: [{
+                      label: "Temperature (°C)",
+                      data: temps,
+                      borderWidth: 2,
+                      borderColor: "blue",
+                      backgroundColor: "rgba(0, 0, 255, 0.1)",
+                      fill: true
+                  }]
+              }
+          });
+      }
+    </script>
+  </body>
+</html>
